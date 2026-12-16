@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: mediadownloader
+    runtime: image
+    region: frankfurt
+    plan: starter
+    image:
+      url: ghcr.io/abdull247/mediadownloader:latest
+    healthCheckPath: /health

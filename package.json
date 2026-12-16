@@ -1,5 +1,5 @@
 {
-  "name": "tiktok-api-unofficial",
+  "name": "mediadownloader",
   "version": "0.1.0",
   "description": "Unofficial TikTok API library: scrape video/user metadata and optionally download media (no API key required)",
   "main": "dist/index.js",
@@ -26,11 +26,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Abdull247/TikTokDownloader.git"
+    "url": "https://github.com/Abdull247/MediaDownloader.git"
   },
-  "homepage": "https://github.com/Abdull247/TikTokDownloader#readme",
+  "homepage": "https://github.com/Abdull247/MediaDownloader#readme",
   "bugs": {
-    "url": "https://github.com/Abdull247/TikTokDownloader/issues"
+    "url": "https://github.com/Abdull247/MediaDownloader/issues"
   },
   "engines": {
     "node": ">=18.0.0"

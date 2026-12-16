@@ -1,6 +1,6 @@
-# TikTokDownloader
+# MediaDownloader
 
-Unofficial TikTok downloader library (TypeScript/Node): scrape video and user profile metadata, and optionally download videos, slides, and audio. No official API key required.
+Unofficial TikTok downloader (TypeScript/Node, Fastify server): scrape video and user profile metadata, and download videos, slides, and audio. No official API key required.
 
 ## Install
 
@@ -42,7 +42,17 @@ curl -o video.mp4 "http://localhost:3000/api/download?id=7716559822199459092"
 
 Error responses are JSON: `400` for invalid input, `404` when the item (or user data) cannot be found, `502` for upstream/TikTok failures (timeouts, WAF).
 
-### Deploy
+### Deploy (Docker + GHCR + Render)
+
+The repo ships a multi-stage `Dockerfile` (build stage compiles TypeScript, runtime stage runs `dist/server.js` as non-root on `HOST=0.0.0.0`) and a GitHub Actions workflow (`.github/workflows/docker-publish.yml`) that:
+
+1. Builds the image on every push to `main` (and `v*` tags / manual dispatch)
+2. Pushes it to `ghcr.io/abdull247/mediadownloader` with tags `latest`, `main`, `sha-<short>`, and semver on `v*` tags
+3. POSTs the Render **deploy hook** (secret `RENDER_DEPLOY_HOOK_URL`) so the image-backed Render service redeploys
+
+On Render, create a Web Service from the **Existing Image** `ghcr.io/abdull247/mediadownloader:latest` (see `render.yaml` for the blueprint equivalent), health check path `/health`. The image sets `HOST=0.0.0.0` and reads `PORT` from the environment, so no env vars are needed beyond the defaults.
+
+### Deploy (any Node host)
 
 Any Node 18+ Linux host works (the server only needs `fastify`, `cheerio`, and `better-sqlite3`):
 

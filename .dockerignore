@@ -1,0 +1,16 @@
+node_modules
+dist
+.git
+.github
+.env
+.env.*
+*.log
+npm-debug.log*
+*.db
+*.db-shm
+*.db-wal
+test_output/
+progress_tracking/
+.aicode
+README.md
+test-run.mjs

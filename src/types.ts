@@ -59,13 +59,13 @@ export interface RawTiktokDataSlot {
 }
 
 export interface VideoMetadata {
-  id: number | null;
+  id: string | null;
   time_created: string | null;
-  author_id: number | null;
+  author_id: string | null;
   description: string | null;
   hashtags: string[];
   mentions: string[] | null;
-  music_id: number | null;
+  music_id: string | null;
   schedule_time: unknown;
   location_created: string | null;
   is_ad: boolean;
@@ -104,7 +104,7 @@ export interface VideoMetadata {
 }
 
 export interface FileMetadata {
-  id: number | null;
+  id: string | null;
   filepath: string | null;
   duration: unknown;
   height: unknown;
@@ -119,7 +119,7 @@ export interface FileMetadata {
 }
 
 export interface MusicMetadata {
-  id: number | null;
+  id: string | null;
   title: string | null;
   author_name: string | null;
   original: unknown;
@@ -129,7 +129,7 @@ export interface MusicMetadata {
 }
 
 export interface AuthorMetadata {
-  id: number | null;
+  id: string | null;
   username: string | null;
   name: string | null;
   signature: string | null;
@@ -151,7 +151,7 @@ export interface AuthorMetadata {
 
 export interface HashtagMetadata {
   name: string | undefined;
-  id: number | null;
+  id: string | null;
   type: unknown;
   sub_type: unknown;
   is_commerce: unknown;

@@ -6,6 +6,14 @@ function forceToInt(value: unknown): number | null {
   return Number.isFinite(n) && Math.floor(n) === n ? n : null;
 }
 
+// TikTok ids are 19-digit numbers that exceed Number.MAX_SAFE_INTEGER,
+// so they must be kept as strings to avoid precision loss.
+function forceToId(value: unknown): string | null {
+  if (value == null) return null;
+  const s = String(value);
+  return s.length > 0 ? s : null;
+}
+
 function prepHashtagsAndMentions(dataSlot: RawTiktokDataSlot): [HashtagMetadata[], string[]] {
   const textElements = dataSlot.textExtra ?? null;
   const challenges = dataSlot.challenges ?? [];
@@ -18,14 +26,14 @@ function prepHashtagsAndMentions(dataSlot: RawTiktokDataSlot): [HashtagMetadata[
       if (mention == null) {
         const hashtagData: HashtagMetadata = {
           name: element.hashtagName,
-          id: forceToInt(element.hashtagId),
+          id: forceToId(element.hashtagId),
           type: element.type,
           sub_type: (element as { subType?: unknown }).subType,
           is_commerce: element.isCommerce,
           description: null,
         };
         const matching = challenges.filter(
-          (c) => forceToInt((c as { id?: string | number }).id) === hashtagData.id
+          (c) => forceToId((c as { id?: string | number }).id) === hashtagData.id
         );
         hashtagData.description = matching[0]
           ? (matching[0] as { desc?: string }).desc ?? null
@@ -71,13 +79,13 @@ export function filterTiktokData(dataSlot: RawTiktokDataSlot): FilteredTiktokDat
   }
 
   const videoMetadata = {
-    id: forceToInt(dataSlot.id),
+    id: forceToId(dataSlot.id),
     time_created: timeCreated,
-    author_id: forceToInt((author.id as string | number) ?? null),
+    author_id: forceToId((author.id as string | number) ?? null),
     description: (dataSlot.desc as string) ?? null,
     hashtags: hashtagsMetadata.map((h) => h.name ?? "").filter(Boolean),
     mentions: mentionsList.length > 0 ? mentionsList : null,
-    music_id: forceToInt((music.id as string | number) ?? null),
+    music_id: forceToId((music.id as string | number) ?? null),
     schedule_time: dataSlot.scheduleTime,
     location_created: locationCreated,
     is_ad: (dataSlot.isAd as boolean) ?? false,
@@ -167,7 +175,7 @@ export function filterTiktokData(dataSlot: RawTiktokDataSlot): FilteredTiktokDat
   };
 
   const authorMetadata = {
-    id: forceToInt(author.id),
+    id: forceToId(author.id),
     username: (author.uniqueId as string) ?? null,
     name: (author.nickname as string) ?? null,
     signature: (author.signature as string) ?? null,

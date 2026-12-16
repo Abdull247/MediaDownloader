@@ -7,13 +7,21 @@ const DEFAULT_HEADERS: Record<string, string> = {
   "Accept-Language": "en-US,en;q=0.9",
   "Upgrade-Insecure-Requests": "1",
   "User-Agent":
-    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
   Accept:
     "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
   "Cache-Control": "max-age=0",
   Connection: "keep-alive",
   Referer: "https://www.tiktok.com/",
 };
+
+const REQUEST_TIMEOUT_MS = 30_000;
+const NETWORK_RETRIES = 5;
+const RETRY_DELAY_MS = 500;
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((r) => setTimeout(r, ms));
+}
 
 function parseCookieHeader(setCookie: string[]): string {
   const pairs: string[] = [];
@@ -36,11 +44,29 @@ export class BaseScraper {
   }
 
   private async request(url: string, retainCookies: boolean = true): Promise<Response> {
-    const headers: Record<string, string> = { ...this.headers };
-    if (this.cookieHeader) {
-      headers["Cookie"] = this.cookieHeader;
+    let response: Response | null = null;
+    for (let attempt = 0; attempt < NETWORK_RETRIES; attempt++) {
+      try {
+        const headers: Record<string, string> = { ...this.headers };
+        if (this.cookieHeader) {
+          headers["Cookie"] = this.cookieHeader;
+        }
+        response = await fetch(url, {
+          redirect: "follow",
+          headers,
+          signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+        });
+        break;
+      } catch (e) {
+        if (attempt === NETWORK_RETRIES - 1) {
+          throw new Error(`Request to ${url} failed after ${NETWORK_RETRIES} attempts: ${e}`);
+        }
+        await sleep(RETRY_DELAY_MS * (attempt + 1));
+      }
     }
-    const response = await fetch(url, { redirect: "follow", headers });
+    if (!response) {
+      throw new Error(`Request to ${url} failed: no response`);
+    }
     if (retainCookies && typeof (response.headers as Headers & { getSetCookie?(): string[] }).getSetCookie === "function") {
       const setCookies = (response.headers as Headers & { getSetCookie(): string[] }).getSetCookie();
       const next = parseCookieHeader(setCookies);
@@ -60,15 +86,22 @@ export class BaseScraper {
     let scriptContent: string | null = null;
 
     for (let retry = 0; retry < 4; retry++) {
-      const response = await this.request(url);
-      const html = await response.text();
+      let html: string;
+      try {
+        const response = await this.request(url);
+        html = await response.text();
+      } catch (e) {
+        if (retry === 3) throw e;
+        await sleep(RETRY_DELAY_MS);
+        continue;
+      }
       const $ = cheerio.load(html);
       const scriptTag = $("#__UNIVERSAL_DATA_FOR_REHYDRATION__");
       if (scriptTag.length && scriptTag.html()) {
         scriptContent = scriptTag.html();
         break;
       }
-      await new Promise((r) => setTimeout(r, 100));
+      await sleep(RETRY_DELAY_MS);
     }
 
     if (!scriptContent) {
@@ -114,11 +147,25 @@ export class BaseScraper {
   async scrapeUser(username: string): Promise<Record<string, unknown>> {
     const clean = username.replace(/^@/, "");
     const url = `https://www.tiktok.com/@${clean}`;
-    const response = await this.request(url);
-    const html = await response.text();
-    const $ = cheerio.load(html);
-    const rehydration = $("#__UNIVERSAL_DATA_FOR_REHYDRATION__");
-    const content = rehydration.html();
+    let content: string | null = null;
+
+    for (let retry = 0; retry < 4; retry++) {
+      try {
+        const response = await this.request(url);
+        const html = await response.text();
+        const $ = cheerio.load(html);
+        const rehydration = $("#__UNIVERSAL_DATA_FOR_REHYDRATION__");
+        const candidate = rehydration.html();
+        if (candidate) {
+          content = candidate;
+          break;
+        }
+      } catch (e) {
+        if (retry === 3) throw e;
+      }
+      await sleep(RETRY_DELAY_MS * 2);
+    }
+
     if (!content) {
       throw new Error("__UNIVERSAL_DATA_FOR_REHYDRATION__ not found on user page");
     }

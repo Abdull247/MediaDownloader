@@ -22,8 +22,8 @@ async function main() {
   });
 
   scraper.clearAllData();
-  scraper.addObjects(["7398323154424171806"], "test", "content");
-  scraper.addObjects(["tiktok"], "test", "user");
+  scraper.addObjects(["7716559822199459092"], "test", "content");
+  scraper.addObjects(["sam_the_vamp"], "test", "user");
 
   // Scrape content first
   console.log("Scraping 1 video (metadata only)...");
@@ -33,7 +33,7 @@ async function main() {
     if (!String(e).includes("No more pending")) throw e;
   }
 
-  const contentJson = join(outDir, "content_metadata", "7398323154424171806.json");
+  const contentJson = join(outDir, "content_metadata", "7716559822199459092.json");
   if (!existsSync(contentJson)) {
     throw new Error(`Expected ${contentJson}`);
   }
@@ -41,7 +41,7 @@ async function main() {
   if (!contentData.video_metadata || !contentData.author_metadata) {
     throw new Error("Expected video_metadata and author_metadata in content JSON");
   }
-  console.log("  OK: content_metadata/7398323154424171806.json\n");
+  console.log("  OK: content_metadata/7716559822199459092.json\n");
 
   // Scrape user
   console.log("Scraping 1 user...");

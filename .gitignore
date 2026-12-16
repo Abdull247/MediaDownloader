@@ -1,13 +1,11 @@
 node_modules/
 dist/
 *.db
+*.db-shm
+*.db-wal
 *.log
 .env
 .DS_Store
-__pycache__/
-*.py[cod]
-.Python
-*.egg-info/
-.eggs/
-*.egg
+.npmrc
 test_output/
+.aicode/

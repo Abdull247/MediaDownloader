@@ -17,7 +17,39 @@ npm run build
 npm rebuild better-sqlite3
 ```
 
-## Usage
+## HTTP server (Fastify)
+
+The repo includes a Fastify server exposing the scraper as an API. Build and run:
+
+```bash
+npm run build
+npm start        # listens on 0.0.0.0:3000 (override with PORT / HOST env vars)
+```
+
+Endpoints (all accept either a bare ID/username or a full tiktok.com URL):
+
+- `GET /health` – liveness check
+- `GET /api/video?id=<video_id>` (or `?url=<full video URL>`) – video metadata JSON
+- `GET /api/download?id=<video_id>` (or `?url=<full video URL>`) – streams the MP4 as attachment
+- `GET /api/user?user=<username>` – user profile JSON (see WAF limitation below)
+
+Example:
+
+```bash
+curl "http://localhost:3000/api/video?id=7716559822199459092" | jq .video_metadata
+curl -o video.mp4 "http://localhost:3000/api/download?id=7716559822199459092"
+```
+
+Error responses are JSON: `400` for invalid input, `404` when the item (or user data) cannot be found, `502` for upstream/TikTok failures (timeouts, WAF).
+
+### Deploy
+
+Any Node 18+ Linux host works (the server only needs `fastify`, `cheerio`, and `better-sqlite3`):
+
+- **Render / Railway / VPS:** set start command to `npm run build && npm start`, expose `$PORT`.
+- **InstaBox:** `npm install && npm run build && npm start`, then publish port 3000.
+
+## Usage (library)
 
 ```ts
 import { TTContentScraper } from "./dist/index.js";
